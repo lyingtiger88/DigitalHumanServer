@@ -9,6 +9,7 @@
     "worker": "node src/worker.mjs",
     "preflight": "node ../scripts/server/preflight.mjs",
     "validate-character": "node src/validate-character.mjs",
+    "probe-humanoit": "node ../engine/humanoit-adapter/probe.mjs",
     "test": "node --test"
   }
 }
