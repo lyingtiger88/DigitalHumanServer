@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {validateCharacterRequest} from '../src/schema.mjs';
 
 test('accepts a bounded character specification', () => {
-  const result = validateCharacterRequest({template: 'studio-base', heightCm: 178, face: {jaw: 0.4}});
+  const result = validateCharacterRequest({baseCharacterId: 'studio-base', heightCm: 178, face: {jaw: 0.4}});
   assert.equal(result.ok, true);
 });
 
