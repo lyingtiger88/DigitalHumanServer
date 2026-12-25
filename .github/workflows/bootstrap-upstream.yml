@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: upstream-bootstrap
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   mirror-upstream:
@@ -37,10 +37,16 @@ jobs:
           git clone --depth=1 https://github.com/azakhary/humanoit.git "$work/humanoit"
           mkdir -p "$work/humanoit/docs/upstream"
           cp "$work/humanoit/README.md" "$work/humanoit/docs/upstream/README.md"
+          if [ -f "$work/humanoit/.gitignore" ]; then
+            cp "$work/humanoit/.gitignore" "$work/upstream.gitignore"
+          else
+            : > "$work/upstream.gitignore"
+          fi
 
-          # Overlay only this project's files. The upstream source remains at repository root.
-          rsync -a --exclude='.git/' "$GITHUB_WORKSPACE/" "$work/humanoit/"
+          # Overlay this project's files while retaining upstream ignore rules.
+          rsync -a --exclude='.git/' --exclude='.gitignore' "$GITHUB_WORKSPACE/" "$work/humanoit/"
           cp "$GITHUB_WORKSPACE/README.md" "$work/humanoit/README.md"
+          cat "$work/upstream.gitignore" "$GITHUB_WORKSPACE/.gitignore" > "$work/humanoit/.gitignore"
 
           cd "$work/humanoit"
           git config user.name "github-actions[bot]"
