@@ -42,7 +42,7 @@ const sources=[
   'scripts/speech/metahuman.py','scripts/speech/requirements.txt',
   ...['solve.py','body.py','body.cpp','fold.py','knit_motion.py','pullover.py','apple_optimizer.py','garment.py','garment_portable.py','garment_cuda.py','setup.sh','paths.sh']
     .map(file=>'scripts/cloth-bake/'+file),
-  // Upstream hair-bust reference artwork is excluded from this source mirror.
+  ...['lime','magenta'].flatMap(key=>['front','back','wearerLeft','wearerRight'].map(view=>'public/hair-bust/'+key+'-'+view+'.png')),
   'skills/humanoit-clothing/references/materials.md','skills/humanoit-clothing/SKILL.md',
   'skills/humanoit-hair/references/photo.md',
   'skills/humanoit-hair/references/beard.md','mcp/SKILL.md',...['wizard','fitting','body','hands','feet','face','tripo','smoothing','stylization','anime'].map(name=>'skills/humanoit-'+name+'/SKILL.md'),

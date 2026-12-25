@@ -69,7 +69,7 @@ test('private filenames, unlisted media, generated tables and embedded data bloc
   assert.equal(existsSync(join(root,'output')),false)
 })
 
-test('documentation images require both the reviewed path and its exact bytes',{skip:!existsSync('docs/images/editor.webp')},t=>{
+test('documentation images require both the reviewed path and its exact bytes',t=>{
   const {put,run}=fixture(t)
   const name='docs/images/editor.webp'
   const image=readFileSync(new URL('../../'+name,import.meta.url))

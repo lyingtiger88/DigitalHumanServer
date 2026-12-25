@@ -15,7 +15,6 @@ __pycache__/
 .DS_Store
 *.swp
 *.bak
-
 # Credentials and per-user settings
 .env
 .env.*
@@ -35,7 +34,6 @@ storageState.json
 *.p12
 *.pfx
 .npmrc
-
 # Saved projects, recoveries and loose exports
 *.humanoit
 *.ultrahuman
@@ -80,7 +78,6 @@ storageState.json
 *.gif
 *.heic
 *.HEIC
-
 # Private workspaces and study inputs
 /[Pp]rojects/
 /[Bb]ackup/
@@ -106,7 +103,6 @@ leg-widths.json
 /scripts/archive/portrait-fit/
 /scripts/foot-capture/
 /src/precision/portrait*.json
-
 # Reference photos and comparison renders. Keep reviewed editor images.
 *.jpg
 *.jpeg
@@ -141,7 +137,6 @@ leg-widths.json
 !/public/thumbs/momentum-power.jpg
 !/public/thumbs/momentum-soft.jpg
 !/public/thumbs/momentum-statuesque.jpg
-
 # Locally installed character pack and native research outputs
 /public/dna/
 /public/epic/
@@ -152,7 +147,6 @@ leg-widths.json
 /public/studio/epic.*
 /Runtime/
 /Tables/
-
 # Private generated JSON copied back into source paths
 /src/assembly/profiles.json
 /src/head/dental-model.json
@@ -166,7 +160,6 @@ leg-widths.json
 /src/rig/mapping.json
 /src/studio/quality-presets.json
 /src/studio/slot-index.json
-
 # Model weights and arrays
 *.onnx
 *.safetensors
@@ -174,7 +167,6 @@ leg-widths.json
 *.pth
 *.npy
 *.npz
-
 !/public/thumbs/bodies/anime.webp
 !/public/thumbs/bodies/evan.webp
 !/public/thumbs/bodies/petite.webp
@@ -183,7 +175,6 @@ leg-widths.json
 !/public/thumbs/faces/sora-05.webp
 !/public/thumbs/features/*.webp
 !/public/thumbs/garments/*.webp
-
 # Reviewed documentation images. The package audit also pins their contents.
 !/docs/images/banner.webp
 !/docs/images/clay.webp
@@ -201,7 +192,6 @@ leg-widths.json
 !/docs/images/studio.webp
 !/docs/images/tiptoe.webp
 !/docs/images/wire.webp
-
 # Prepared assets and managed downloads live outside source.
 /src/clothing/assets/stocking-*
 /src/head/tissue/atlas/mesh.js
@@ -214,7 +204,6 @@ leg-widths.json
 *.uasset
 *.fmr
 *.fmo
-
 # DigitalHumanServer private character packages and API data
 character/library/
 data/
