@@ -40,6 +40,10 @@ jobs:
           cache: npm
       - name: Host preflight
         run: npm run preflight --prefix server
+      - name: Validate Linux deployment scripts and Compose
+        run: |
+          bash -n deploy/install-linux.sh
+          DHS_API_TOKEN=ci-test docker compose -f deploy/compose.yaml config --quiet
       - name: Test API
         run: npm test --prefix server
       - name: Build API image
