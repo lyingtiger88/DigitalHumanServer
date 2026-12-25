@@ -65,15 +65,9 @@ jobs:
           mkdir -p "$work/repo/docs/upstream"
           cp "$work/upstream/README.md" "$work/repo/docs/upstream/README.md"
 
-          # Overlay only project-owned paths. The checkout already contains upstream source.
-          for path in .env.example README.md deploy/Dockerfile.api deploy/compose.yaml \
-            docs/architecture/server-mvp.md docs/deployment/linux.md \
-            engine/humanoit-adapter server docs/upstream/ASSET_EXCLUSIONS.md; do
-            if [ -e "$GITHUB_WORKSPACE/$path" ]; then
-              mkdir -p "$work/repo/$(dirname "$path")"
-              rsync -a "$GITHUB_WORKSPACE/$path" "$work/repo/$(dirname "$path")/"
-            fi
-          done
+          # Overlay the current source checkout and project changes, but never workflows or the gitignore.
+          rsync -a --exclude='.git/' --exclude='.github/workflows/***' --exclude='.gitignore' "$GITHUB_WORKSPACE/" "$work/repo/"
+          cp "$GITHUB_WORKSPACE/README.md" "$work/repo/README.md"
           cat "$work/upstream/gitignore" "$GITHUB_WORKSPACE/.gitignore" | awk 'NF && !seen[$0]++' > "$work/repo/.gitignore"
 
           # Exclude upstream artwork and character-adjacent media not licensed for redistribution.
