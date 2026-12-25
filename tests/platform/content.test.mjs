@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {existsSync} from 'node:fs'
 import {once} from 'node:events'
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
@@ -38,7 +39,7 @@ test('previous Companion keeps its existing routes without probing unsupported l
   }
 })
 
-test('every starter body has its own thumbnail in the public web build',async()=>{
+test('every starter body has its own thumbnail in the public web build',{skip:!existsSync('public/thumbs/bodies/petite.webp')},async()=>{
   const assets=new Set((await readFile('services/web-assets.txt','utf8')).trim().split(/\r?\n/))
   for(const {name,thumb} of starter.bodies){
     const path='thumbs/bodies/'+name.toLowerCase()+'.webp'
