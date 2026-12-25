@@ -36,7 +36,7 @@ bash deploy/install-linux.sh
 curl http://127.0.0.1:8787/health
 ```
 
-The API binds to loopback only. Put it behind an HTTPS reverse proxy before remote access. The worker currently fails closed and does not fabricate successful output.
+The API binds to loopback only. Put it behind an HTTPS reverse proxy before remote access. The worker currently fails closed and does not fabricate successful output. Put project-owned packages in `character/library/<id>.dhc/`; the API validates the package before accepting a job. No character package is bundled.
 
 ## Submit a test job
 
@@ -57,6 +57,7 @@ The API returns a job ID. Until the engine adapter is validated, the worker chan
 - [Linux deployment](docs/deployment/linux.md)
 - [Humanoit adapter boundary](engine/humanoit-adapter/README.md)
 - [DHC project-owned base character package](character/package/README.md)
+- Validate a package with `npm run validate-character --prefix server -- /absolute/path/to/base.dhc`
 - [Upstream asset exclusions](docs/upstream/ASSET_EXCLUSIONS.md)
 
 ## Upstream
