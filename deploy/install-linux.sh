@@ -40,7 +40,7 @@ docker compose --env-file .env -f deploy/compose.yaml up -d --build
 if command -v curl >/dev/null 2>&1; then
   healthy=0
   for _ in $(seq 1 30); do
-    if curl --fail --silent http://127.0.0.1:8787/health >/dev/null; then healthy=1; break; fi
+    if curl --fail --silent http://127.0.0.1:8797/health >/dev/null; then healthy=1; break; fi
     sleep 2
   done
   if [[ "$healthy" != "1" ]]; then
@@ -50,8 +50,8 @@ if command -v curl >/dev/null 2>&1; then
   fi
 fi
 
-echo "DigitalHumanServer API: http://127.0.0.1:8787"
-echo "Health: http://127.0.0.1:8787/health"
+echo "DigitalHumanServer API: http://127.0.0.1:8797"
+echo "Health: http://127.0.0.1:8797/health"
 echo "API token: $ROOT/.env"
 echo "Character packages: $ROOT/character/library/"
 echo "Generation remains blocked until the Humanoit adapter passes unattended character tests."
