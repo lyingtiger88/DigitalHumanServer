@@ -20,7 +20,9 @@ docker compose --env-file .env -f deploy/compose.yaml ps
 curl http://127.0.0.1:8787/health
 ```
 
-The installer creates a random token in `.env` if one is not already configured, restricts that file to the current user, builds the API image and starts the API and fail-closed worker.
+The installer creates a random token in `.env` if one is not already configured, restricts that file to the current user, creates `character/library/`, builds the API image and starts the API and fail-closed worker.
+
+Place each project-owned package at `character/library/<id>.dhc/` before submitting jobs. The API validates the package from this directory; the container mounts it read-only. No character package is included in the repository.
 
 The API binds to loopback on the host. Put it behind an HTTPS reverse proxy before remote access. Do not expose port 8787 directly to the public internet.
 
