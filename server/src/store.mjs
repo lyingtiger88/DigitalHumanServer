@@ -12,7 +12,7 @@ export class JobStore {
     await mkdir(this.jobsDir, {recursive: true});
   }
 
-  async create(spec) {
+  async create(spec, baseCharacter = null) {
     const now = new Date().toISOString();
     const job = {
       id: randomUUID(),
@@ -21,6 +21,7 @@ export class JobStore {
       stage: 'queued',
       progress: 0,
       spec,
+      baseCharacter,
       createdAt: now,
       updatedAt: now,
       result: null,
