@@ -32,9 +32,7 @@ The API listens on port 8787 by default. In production, set `NODE_ENV=production
 From the repository root:
 
 ```bash
-cp .env.example .env
-# Generate a secret with: openssl rand -hex 32
-docker compose --env-file .env -f deploy/compose.yaml up -d --build
+bash deploy/install-linux.sh
 curl http://127.0.0.1:8787/health
 ```
 
