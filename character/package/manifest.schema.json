@@ -4,34 +4,97 @@
   "title": "Digital Human Character Package",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "version", "id", "name", "mesh", "skeleton", "files"],
+  "required": [
+    "format",
+    "version",
+    "id",
+    "name",
+    "mesh",
+    "skeleton",
+    "files",
+    "morphTargets"
+  ],
   "properties": {
-    "format": { "const": "DHC" },
-    "version": { "const": 1 },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "format": {
+      "const": "DHC"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
     "mesh": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["vertexCount", "indexCount", "positionFile", "indexFile"],
+      "required": [
+        "vertexCount",
+        "indexCount",
+        "positionFile",
+        "indexFile",
+        "normalFile",
+        "uv0File",
+        "skinJointFile",
+        "skinWeightFile",
+        "skinInfluences"
+      ],
       "properties": {
-        "vertexCount": { "type": "integer", "minimum": 3 },
-        "indexCount": { "type": "integer", "minimum": 3 },
-        "positionFile": { "const": "mesh/positions.f32" },
-        "indexFile": { "const": "mesh/indices.u32" },
-        "normalFile": { "const": "mesh/normals.f32" },
-        "uv0File": { "const": "mesh/uv0.f32" },
-        "skinJointFile": { "const": "mesh/skin-joints.u16" },
-        "skinWeightFile": { "const": "mesh/skin-weights.f32" }
+        "vertexCount": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "indexCount": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "positionFile": {
+          "const": "mesh/positions.f32"
+        },
+        "indexFile": {
+          "const": "mesh/indices.u32"
+        },
+        "normalFile": {
+          "const": "mesh/normals.f32"
+        },
+        "uv0File": {
+          "const": "mesh/uv0.f32"
+        },
+        "skinJointFile": {
+          "const": "mesh/skin-joints.u16"
+        },
+        "skinWeightFile": {
+          "const": "mesh/skin-weights.f32"
+        },
+        "skinInfluences": {
+          "enum": [
+            4,
+            8
+          ]
+        }
       }
     },
     "skeleton": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["jointCount", "file"],
+      "required": [
+        "jointCount",
+        "file"
+      ],
       "properties": {
-        "jointCount": { "type": "integer", "minimum": 1, "maximum": 4096 },
-        "file": { "const": "rig/skeleton.json" }
+        "jointCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "file": {
+          "const": "rig/skeleton.json"
+        }
       }
     },
     "morphTargets": {
@@ -39,14 +102,38 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "file", "region", "min", "max", "default"],
+        "required": [
+          "id",
+          "file",
+          "region",
+          "min",
+          "max",
+          "default"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9._-]{1,79}$" },
-          "file": { "type": "string", "pattern": "^morphs/(body|face)/[a-z0-9._-]+\\.f32$" },
-          "region": { "enum": ["body", "face"] },
-          "min": { "type": "number" },
-          "max": { "type": "number" },
-          "default": { "type": "number" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{1,79}$"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^morphs/(body|face)/[a-z0-9._-]+\\.f32$"
+          },
+          "region": {
+            "enum": [
+              "body",
+              "face"
+            ]
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "default": {
+            "type": "number"
+          }
         }
       }
     },
@@ -56,11 +143,23 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["bytes", "sha256"],
+        "required": [
+          "bytes",
+          "sha256"
+        ],
         "properties": {
-          "bytes": { "type": "integer", "minimum": 0 },
-          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
         }
+      },
+      "propertyNames": {
+        "pattern": "^(mesh|morphs|rig|regions|materials)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\\\.[A-Za-z0-9]+$"
       }
     }
   }
