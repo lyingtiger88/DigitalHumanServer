@@ -66,3 +66,5 @@ jobs:
         run: npm run test:public
       - name: Build web editor
         run: npm run build:web
+      - name: Probe Linux Companion without private character packs
+        run: npm run probe-humanoit --prefix server
