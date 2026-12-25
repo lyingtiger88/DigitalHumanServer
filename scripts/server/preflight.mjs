@@ -7,7 +7,7 @@ const results = [];
 function add(name, status, detail) { results.push({name, status, detail}); }
 function command(name, args = ['--version']) {
   try {
-    return execFileSync(name, args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore', 'pipe']}).trim().split('\n')[0];
+    return execFileSync(name, args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim().split('\n')[0];
   } catch { return null; }
 }
 async function portAvailable(port) {
