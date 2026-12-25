@@ -8,6 +8,7 @@ on:
       - 'deploy/**'
       - 'engine/**'
       - 'character/**'
+      - 'tools/dhc/**'
       - 'src/**'
       - 'services/**'
       - 'companion/**'
@@ -38,6 +39,8 @@ jobs:
         with:
           node-version: '22.16.0'
           cache: npm
+      - name: Compile DHC authoring tools
+        run: python -m py_compile tools/dhc/blender_export_dhc.py
       - name: Host preflight
         run: npm run preflight --prefix server
       - name: Validate Linux deployment scripts and Compose
