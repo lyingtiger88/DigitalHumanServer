@@ -85,7 +85,7 @@ test('a staged companion and MCP run outside the checkout without npm, private d
   assert.ok(files.includes(join('public','licenses','SAFE-Hair.txt')))
   for(const name of ['macos-arm64','macos-x64','windows-x64','windows-cuda'])
     assert.ok(files.includes(join('services','hair-python',name+'.txt')))
-  assert.equal(files.some(file=>file.includes('hair-bust/')),false
+  assert.equal(files.some(file=>file.includes('hair-bust/')),false)
   const read=file=>readFile(join(stage,file),'utf8')
   assert.deepEqual(JSON.parse(await read('companion/origin.json')),{origin})
   const licenses=await read('mcp/Dependencies.txt')
