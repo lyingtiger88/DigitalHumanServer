@@ -30,11 +30,13 @@ A package is a versioned directory. A future archive format may wrap this direct
     └── slots.json
 ```
 
-All binary arrays are little-endian. Vertex and index ordering is immutable within a package version. Morph targets refer to the same vertex index space as the base mesh. Any topology change requires a new package version and regenerated dependent maps.
+All binary arrays are little-endian. `skinInfluences` is 4 or 8. Positions and normals contain three float32 values per vertex; UV0 contains two; indices are uint32; skin joints are uint16 and skin weights are float32, with one joint/weight slot per influence. Morph files contain three float32 deltas per vertex.
+
+Vertex and index ordering is immutable within a package version. Morph targets refer to the same vertex index space as the base mesh. Any topology change requires a new package version and regenerated dependent maps. Skeleton joints are ordered parent-first, use unique names, and store a 10-value bind pose (translation, quaternion, scale).
 
 ## Manifest
 
-See `manifest.schema.json`. Every referenced file has an exact byte size and SHA-256 digest. The server verifies the manifest and files before making a package available to a worker.
+See `manifest.schema.json`. Every referenced file has an exact byte size and SHA-256 digest. The server-side `validateDhcPackage()` verifies the manifest, file paths, sizes, SHA-256 digests, mesh indices, finite float buffers, normalized skin weights and skeleton hierarchy before making a package available to a worker.
 
 ## Required invariants
 
