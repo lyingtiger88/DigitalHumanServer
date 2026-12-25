@@ -13,7 +13,7 @@ This milestone proves a durable, authenticated job API and a fail-closed worker 
 
 A request uses `baseCharacterId` to identify a project-owned DHC base, with optional `identity`, `heightCm`, `body`, `face`, `skin`, `hair`, `clothing`, `rig`, `animation` and `metadata` objects. Requests are limited to 64 KiB. Job records are written atomically to the configured data directory. In production, set `DHS_API_TOKEN`; the Docker Compose deployment refuses to start without it.
 
-The API currently validates the base ID syntax, not the existence of an installed DHC package. Package registration and worker-side `validateDhcPackage()` checks are the next integration step.
+The API requires `<DHS_CHARACTERS_DIR>/<baseCharacterId>.dhc` to exist and validates its manifest, file hashes, mesh buffers, skin weights and skeleton before queueing. Docker Compose mounts the ignored, project-owned `character/library/` directory read-only at `/characters`. Package creation and worker-side generation remain separate steps.
 
 ## Worker behavior
 
