@@ -9,11 +9,13 @@ services:
       HOST: 0.0.0.0
       NODE_ENV: production
       DHS_DATA_DIR: /data
+      DHS_CHARACTERS_DIR: /characters
       DHS_API_TOKEN: ${DHS_API_TOKEN:?Set DHS_API_TOKEN in the environment}
     ports:
       - "127.0.0.1:8787:8787"
     volumes:
       - dhs-data:/data
+      - dhs-characters:/characters:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -29,12 +31,15 @@ services:
     environment:
       NODE_ENV: production
       DHS_DATA_DIR: /data
+      DHS_CHARACTERS_DIR: /characters
       DHS_WORKER_INTERVAL_MS: 2000
     volumes:
       - dhs-data:/data
+      - dhs-characters:/characters:ro
     depends_on:
       api:
         condition: service_healthy
 
 volumes:
   dhs-data:
+  dhs-characters:
