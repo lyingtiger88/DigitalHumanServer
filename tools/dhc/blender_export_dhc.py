@@ -178,7 +178,7 @@ def main():
             if key == basis:
                 continue
             target_id = re.sub(r"[^a-z0-9_-]+", "_", key.name.lower()).strip("_-")
-            if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,63}", target_id):
+            if not re.fullmatch(r"[a-z][a-z0-9_-]{1,63}", target_id):
                 raise RuntimeError("Shape key name must normalize to a 2-64 character morph id: " + key.name)
             if target_id in morph_ids:
                 raise RuntimeError("Shape key names collide after normalization: " + target_id)
