@@ -41,6 +41,9 @@ else
   echo "Using the existing DHS_API_TOKEN from .env."
 fi
 
+mkdir -p character/library
+chmod 755 character/library
+
 docker compose --env-file .env -f deploy/compose.yaml up -d --build
 
 if command -v curl >/dev/null 2>&1; then
