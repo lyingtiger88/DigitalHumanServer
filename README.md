@@ -1,33 +1,68 @@
 # DigitalHumanServer
 
-Server-side digital human creation platform built around a replaceable character-generation engine. Humanoit is evaluated as the first editor/engine adapter; it is not the product boundary.
+Server-side digital human creation platform. Humanoit is the first source code candidate, not the product boundary. The project owns its base-character data format and generation pipeline.
 
-## Current objective
+## Current implementation
 
-Run the Humanoit codebase on a Linux server, prove unattended project creation and editing with a custom base character, then expose a stable job API. Character models, identity data and production assets will be authored and owned by this project. Do not depend on Humanoit's bundled character packs or third-party character libraries for the production pipeline.
+- Humanoit source mirror imported with upstream history preserved as a second parent.
+- Upstream artwork and character-adjacent assets excluded when the MIT grant did not cover redistribution or rights were unclear.
+- Authenticated job API with bounded JSON input and atomic file-backed job storage.
+- Fail-closed worker: generation requests are marked blocked until the Linux Humanoit adapter and project-owned character package pass end-to-end tests.
+- Docker deployment for API and worker.
+- DHC v1 project-owned character package contract.
+- CI validates the server API, Humanoit public tests, license inventory and web build.
 
-## Repository layout
+**Not ready for real character generation yet.** Humanoit's current body/face pipeline is coupled to a pinned Epic/MetaHuman UE 5.9 data profile. A custom base mesh is not a drop-in replacement. See [the dependency audit](docs/architecture/upstream-dependency-audit.md).
 
-- `server/`: API, job queue and engine orchestration.
-- `engine/humanoit-adapter/`: integration boundary for Humanoit.
-- `character/`: project-owned base mesh and character systems.
-- `deploy/`: container and server deployment.
-- `docs/`: architecture, decisions and operational runbooks.
-- `tests/`: automated tests.
+## Run the API locally
 
-## Upstream source
+Requirements: Node.js 22.12+.
 
-The upstream Humanoit source is mirrored into this repository's `main` branch by the bootstrap workflow. Its original license and third-party notices are retained. The mirror is a source starting point, not permission to redistribute excluded models, data, artwork or media. Review `LICENSES.md` before using any upstream asset or runtime package.
+```bash
+cp .env.example .env
+# Set DHS_API_TOKEN to a long random secret in .env
+npm test --prefix server
+node server/src/index.mjs
+```
 
-Upstream: https://github.com/azakhary/humanoit
+The API listens on port 8787 by default. In production, set `NODE_ENV=production` and `DHS_API_TOKEN`. Requests use `Authorization: Bearer <token>`.
 
-## Development status
+## Run with Docker
 
-The first milestone is server feasibility, not a production claim:
-1. Linux install and build.
-2. Companion + browser automation.
-3. Headless project open/edit/save proof.
-4. Custom base-character compatibility.
-5. API worker and deployment hardening.
+From the repository root:
 
-No end-to-end character generation is considered available until automated tests prove it.
+```bash
+cp .env.example .env
+# Generate a secret with: openssl rand -hex 32
+docker compose --env-file .env -f deploy/compose.yaml up -d --build
+curl http://127.0.0.1:8787/health
+```
+
+The API binds to loopback only. Put it behind an HTTPS reverse proxy before remote access. The worker currently fails closed and does not fabricate successful output.
+
+## Submit a test job
+
+```bash
+TOKEN="$(grep '^DHS_API_TOKEN=' .env | cut -d= -f2-)"
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"template":"studio-base","heightCm":178}' \
+  http://127.0.0.1:8787/api/v1/jobs
+```
+
+The API returns a job ID. Until the engine adapter is validated, the worker changes the job state to `blocked` with `HUMANOIT_ADAPTER_NOT_READY`.
+
+## Architecture and roadmap
+
+- [Server MVP and API contract](docs/architecture/server-mvp.md)
+- [Humanoit dependency and licensing audit](docs/architecture/upstream-dependency-audit.md)
+- [Linux deployment](docs/deployment/linux.md)
+- [Humanoit adapter boundary](engine/humanoit-adapter/README.md)
+- [DHC project-owned base character package](character/package/README.md)
+- [Upstream asset exclusions](docs/upstream/ASSET_EXCLUSIONS.md)
+
+## Upstream
+
+Source: https://github.com/azakhary/humanoit
+
+Original MIT license, upstream LICENSES.md and third-party notices are retained. The source mirror is not a complete redistributable Humanoit release. Review all separate terms before using optional third-party runtimes or assets.
