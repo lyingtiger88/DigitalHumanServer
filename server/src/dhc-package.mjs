@@ -95,6 +95,11 @@ export async function validateDhcPackage(directory) {
   for (const reference of references) {
     if (!safeRelative(reference) || !known.has(reference)) fail('Referenced DHC file is missing from the manifest.');
   }
+  for (const target of manifest.morphTargets) {
+    const bytes = known.get(target.file);
+    if (bytes.length !== vertexCount * 12) fail('Morph target dimensions do not match the base mesh.');
+    finiteFloatBuffer(bytes, 'morph target ' + target.id);
+  }
 
   const {positionFile, indexFile, normalFile, uv0File, skinJointFile, skinWeightFile, skinInfluences} = manifest.mesh;
   const positions = known.get(positionFile);
