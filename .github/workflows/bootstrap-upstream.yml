@@ -24,7 +24,7 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Mirror upstream source and overlay project files
+      - name: Mirror Humanoit source while preserving project history
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -34,28 +34,43 @@ jobs:
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
 
-          git clone https://github.com/azakhary/humanoit.git "$work/humanoit"
-          mkdir -p "$work/humanoit/docs/upstream"
-          cp "$work/humanoit/README.md" "$work/humanoit/docs/upstream/README.md"
-          if [ -f "$work/humanoit/.gitignore" ]; then
-            cp "$work/humanoit/.gitignore" "$work/upstream.gitignore"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPOSITORY}.git" "$work/repo"
+          git -C "$work/repo" remote add upstream https://github.com/azakhary/humanoit.git
+          git -C "$work/repo" fetch upstream main
+
+          target_head="$(git -C "$work/repo" rev-parse HEAD)"
+          upstream_head="$(git -C "$work/repo" rev-parse FETCH_HEAD)"
+
+          mkdir -p "$work/project-workflows" "$work/upstream"
+          if [ -d "$work/repo/.github/workflows" ]; then
+            cp -a "$work/repo/.github/workflows" "$work/project-workflows/"
+          fi
+          cp "$work/repo/README.md" "$work/upstream/README.md" 2>/dev/null || true
+          if [ -f "$work/repo/.gitignore" ]; then
+            cp "$work/repo/.gitignore" "$work/upstream/gitignore"
           else
-            : > "$work/upstream.gitignore"
+            : > "$work/upstream/gitignore"
           fi
 
-          # Overlay this project's files while retaining upstream ignore rules.
-          rsync -a --exclude='.git/' --exclude='.gitignore' "$GITHUB_WORKSPACE/" "$work/humanoit/"
-          cp "$GITHUB_WORKSPACE/README.md" "$work/humanoit/README.md"
-          cat "$work/upstream.gitignore" "$GITHUB_WORKSPACE/.gitignore" > "$work/humanoit/.gitignore"
+          # Replace the tree with upstream source, but keep the target branch as first parent.
+          git -C "$work/repo" read-tree --reset -u "$upstream_head"
+          rm -rf "$work/repo/.github/workflows"
+          if [ -d "$work/project-workflows/workflows" ]; then
+            mkdir -p "$work/repo/.github"
+            cp -a "$work/project-workflows/workflows" "$work/repo/.github/"
+          fi
 
-          cd "$work/humanoit"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$work/repo/docs/upstream"
+          cp "$work/upstream/README.md" "$work/repo/docs/upstream/README.md"
+
+          # Overlay project-owned files without touching workflow files.
+          rsync -a --exclude='.git/' --exclude='.github/workflows/***' --exclude='.gitignore' "$GITHUB_WORKSPACE/" "$work/repo/"
+          cp "$GITHUB_WORKSPACE/README.md" "$work/repo/README.md"
+          cat "$work/upstream/gitignore" "$GITHUB_WORKSPACE/.gitignore" > "$work/repo/.gitignore"
+
+          cd "$work/repo"
           git add -A
-          if git diff --cached --quiet; then
-            echo "No upstream or project changes to commit."
-            exit 0
-          fi
-          git commit -m "chore: mirror Humanoit upstream and overlay server project"
-          git remote add target "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPOSITORY}.git"
-          git push --force target HEAD:main
+          tree="$(git write-tree)"
+          commit="$(printf '%s\n' 'chore: mirror Humanoit upstream and overlay DigitalHumanServer' | git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" -p "$target_head" -p "$upstream_head")"
+          git update-ref refs/heads/main "$commit"
+          git push origin main
