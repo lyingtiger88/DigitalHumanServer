@@ -46,7 +46,7 @@ The API binds to loopback only. Put it behind an HTTPS reverse proxy before remo
 TOKEN="$(grep '^DHS_API_TOKEN=' .env | cut -d= -f2-)"
 curl -sS -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"template":"studio-base","heightCm":178}' \
+  -d '{"baseCharacterId":"studio-base","heightCm":178}' \
   http://127.0.0.1:8787/api/v1/jobs
 ```
 
