@@ -38,6 +38,8 @@ jobs:
         with:
           node-version: '22.16.0'
           cache: npm
+      - name: Host preflight
+        run: npm run preflight --prefix server
       - name: Test API
         run: npm test --prefix server
       - name: Build API image
