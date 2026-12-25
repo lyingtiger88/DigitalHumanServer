@@ -5,7 +5,7 @@ import {JobStore} from './store.mjs';
 import {validateCharacterRequest} from './schema.mjs';
 
 const port = Number(process.env.PORT || 8787);
-const host = process.env.HOST || '0.0.0.0';
+const host = process.env.HOST || '127.0.0.1';
 const dataDir = resolve(process.env.DHS_DATA_DIR || './data');
 const apiToken = process.env.DHS_API_TOKEN || '';
 const store = new JobStore(dataDir);
