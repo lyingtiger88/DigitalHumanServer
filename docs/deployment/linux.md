@@ -1,5 +1,15 @@
 # Linux deployment
 
+## Preflight
+
+Run the read-only host probe before deploying:
+
+```bash
+node scripts/server/preflight.mjs
+```
+
+It reports Node, browser, RAM, CPU, CUDA/Vulkan visibility, loopback ports and available data volume. Missing GPU tools are warnings, not API blockers. This is a host diagnostic; it does not install packages or claim the Humanoit engine is ready.
+
 ## API container
 
 Requirements: Docker Engine with the Compose plugin. From the repository root:
