@@ -3,6 +3,8 @@ name: Bootstrap Humanoit source mirror
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/bootstrap-upstream.yml'
   workflow_dispatch:
 
 permissions:
@@ -63,28 +65,21 @@ jobs:
           mkdir -p "$work/repo/docs/upstream"
           cp "$work/upstream/README.md" "$work/repo/docs/upstream/README.md"
 
+          # Overlay only project-owned paths. The checkout already contains upstream source.
+          for path in .env.example README.md deploy/Dockerfile.api deploy/compose.yaml \
+            docs/architecture/server-mvp.md docs/deployment/linux.md \
+            engine/humanoit-adapter server docs/upstream/ASSET_EXCLUSIONS.md; do
+            if [ -e "$GITHUB_WORKSPACE/$path" ]; then
+              mkdir -p "$work/repo/$(dirname "$path")"
+              rsync -a "$GITHUB_WORKSPACE/$path" "$work/repo/$(dirname "$path")/"
+            fi
+          done
+          cat "$work/upstream/gitignore" "$GITHUB_WORKSPACE/.gitignore" > "$work/repo/.gitignore"
+
           # Exclude upstream artwork and character-adjacent media not licensed for redistribution.
           rm -rf "$work/repo/docs/images" "$work/repo/public/thumbs" "$work/repo/public/hair-bust"
           rm -f "$work/repo/public/humanoit-favicon.png" "$work/repo/public/humanoit.png"
           rm -f "$work/repo/public/studio/micro-normal.bin" "$work/repo/public/wizard/fitting-template.png"
-          printf '%s\\n' \
-            '# Upstream asset exclusions' \
-            '' \
-            'This source mirror omits upstream artwork and character-adjacent media excluded from the MIT grant or requiring separate rights review:' \
-            '- docs/images/' \
-            '- public/thumbs/' \
-            '- public/hair-bust/' \
-            '- public/humanoit.png and public/humanoit-favicon.png' \
-            '- public/studio/micro-normal.bin' \
-            '- public/wizard/fitting-template.png' \
-            '' \
-            'The separately licensed Apache-2.0 hair solver and its notices are retained. Original LICENSE, LICENSES.md and third-party notices are retained. This filtered mirror is a code integration base, not a complete redistributable Humanoit release. Verify runtime behavior after supplying project-owned character data and assets.' \
-            > "$work/repo/docs/upstream/ASSET_EXCLUSIONS.md"
-
-          # Overlay project-owned files without touching workflow files.
-          rsync -a --exclude='.git/' --exclude='.github/workflows/***' --exclude='.gitignore' "$GITHUB_WORKSPACE/" "$work/repo/"
-          cp "$GITHUB_WORKSPACE/README.md" "$work/repo/README.md"
-          cat "$work/upstream/gitignore" "$GITHUB_WORKSPACE/.gitignore" > "$work/repo/.gitignore"
 
           cd "$work/repo"
           git add -A
