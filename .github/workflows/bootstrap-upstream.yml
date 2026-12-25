@@ -74,7 +74,7 @@ jobs:
               rsync -a "$GITHUB_WORKSPACE/$path" "$work/repo/$(dirname "$path")/"
             fi
           done
-          cat "$work/upstream/gitignore" "$GITHUB_WORKSPACE/.gitignore" > "$work/repo/.gitignore"
+          cat "$work/upstream/gitignore" "$GITHUB_WORKSPACE/.gitignore" | awk 'NF && !seen[$0]++' > "$work/repo/.gitignore"
 
           # Exclude upstream artwork and character-adjacent media not licensed for redistribution.
           rm -rf "$work/repo/docs/images" "$work/repo/public/thumbs" "$work/repo/public/hair-bust"
