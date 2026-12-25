@@ -1,12 +1,15 @@
 import {createServer} from 'node:http';
 import {timingSafeEqual} from 'node:crypto';
-import {resolve} from 'node:path';
+import {join, resolve} from 'node:path';
+import {lstat} from 'node:fs/promises';
 import {JobStore} from './store.mjs';
 import {validateCharacterRequest} from './schema.mjs';
+import {validateDhcPackage} from './dhc-package.mjs';
 
 const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || '127.0.0.1';
 const dataDir = resolve(process.env.DHS_DATA_DIR || './data');
+const charactersDir = resolve(process.env.DHS_CHARACTERS_DIR || './characters');
 const apiToken = process.env.DHS_API_TOKEN || '';
 const store = new JobStore(dataDir);
 const startedAt = Date.now();
@@ -64,7 +67,26 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/v1/jobs') {
       const parsed = validateCharacterRequest(await readJson(req));
       if (!parsed.ok) return send(res, 422, {error: parsed.error});
-      const job = await store.create(parsed.value);
+      const packageDir = join(charactersDir, parsed.value.baseCharacterId + '.dhc');
+      let packageStat;
+      try { packageStat = await lstat(packageDir); }
+      catch (error) {
+        if (error.code === 'ENOENT') return send(res, 404, {error: 'Base character package not found.'});
+        throw error;
+      }
+      if (!packageStat.isDirectory()) return send(res, 422, {error: 'Base character package path is not a directory.'});
+      let baseCharacter;
+      try { baseCharacter = await validateDhcPackage(packageDir); }
+      catch (error) {
+        if (error.code === 'DHC_INVALID_PACKAGE' || error.code === 'ENOENT') {
+          return send(res, 422, {error: 'Base character package is invalid.'});
+        }
+        throw error;
+      }
+      if (baseCharacter.id !== parsed.value.baseCharacterId) {
+        return send(res, 422, {error: 'Base character package ID does not match its directory.'});
+      }
+      const job = await store.create(parsed.value, baseCharacter);
       return send(res, 202, {
         id: job.id,
         status: job.status,
