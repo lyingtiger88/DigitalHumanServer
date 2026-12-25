@@ -11,7 +11,9 @@ This milestone proves a durable, authenticated job API and a fail-closed worker 
 - `GET /api/v1/jobs`: authenticated recent job list.
 - `GET /api/v1/jobs/:id`: authenticated job state.
 
-Requests are limited to 64 KiB. Job records are written atomically to the configured data directory. In production, set `DHS_API_TOKEN`; the Docker Compose deployment refuses to start without it.
+A request uses `baseCharacterId` to identify a project-owned DHC base, with optional `identity`, `heightCm`, `body`, `face`, `skin`, `hair`, `clothing`, `rig`, `animation` and `metadata` objects. Requests are limited to 64 KiB. Job records are written atomically to the configured data directory. In production, set `DHS_API_TOKEN`; the Docker Compose deployment refuses to start without it.
+
+The API currently validates the base ID syntax, not the existence of an installed DHC package. Package registration and worker-side `validateDhcPackage()` checks are the next integration step.
 
 ## Worker behavior
 
