@@ -8,6 +8,7 @@
     "start": "node src/index.mjs",
     "worker": "node src/worker.mjs",
     "preflight": "node ../scripts/server/preflight.mjs",
+    "validate-character": "node src/validate-character.mjs",
     "test": "node --test"
   }
 }
