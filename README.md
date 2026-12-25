@@ -22,7 +22,7 @@ Requirements: Node.js 22.12+.
 cp .env.example .env
 # Set DHS_API_TOKEN to a long random secret in .env
 npm test --prefix server
-node server/src/index.mjs
+node --env-file=.env server/src/index.mjs
 ```
 
 The API listens on port 8787 by default. In production, set `NODE_ENV=production` and `DHS_API_TOKEN`. Requests use `Authorization: Bearer <token>`.
