@@ -1,0 +1,55 @@
+name: Bootstrap Humanoit source mirror
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  mirror-upstream:
+    if: github.repository == 'lyingtiger88/DigitalHumanServer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout project bootstrap
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Mirror upstream source and overlay project files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+
+          git clone --depth=1 https://github.com/azakhary/humanoit.git "$work/humanoit"
+          mkdir -p "$work/humanoit/docs/upstream"
+          cp "$work/humanoit/README.md" "$work/humanoit/docs/upstream/README.md"
+
+          # Overlay only this project's files. The upstream source remains at repository root.
+          rsync -a --exclude='.git/' "$GITHUB_WORKSPACE/" "$work/humanoit/"
+          cp "$GITHUB_WORKSPACE/README.md" "$work/humanoit/README.md"
+
+          cd "$work/humanoit"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No upstream or project changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: mirror Humanoit upstream and overlay server project"
+          git remote add target "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPOSITORY}.git"
+          git push --force target HEAD:main
