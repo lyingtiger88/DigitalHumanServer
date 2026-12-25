@@ -35,7 +35,7 @@ services:
       DHS_WORKER_INTERVAL_MS: 2000
     volumes:
       - dhs-data:/data
-      - dhs-characters:/characters:ro
+      - ../character/library:/characters:ro
     depends_on:
       api:
         condition: service_healthy
