@@ -49,7 +49,7 @@ test('API enforces bearer auth and persists generation jobs without claiming gen
 
   const unauthorized = await fetch(base + '/api/v1/jobs', {
     method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({template: 'studio-base'})
+    body: JSON.stringify({baseCharacterId: 'studio-base'})
   });
   assert.equal(unauthorized.status, 401);
 
@@ -61,7 +61,7 @@ test('API enforces bearer auth and persists generation jobs without claiming gen
 
   const accepted = await fetch(base + '/api/v1/jobs', {
     method: 'POST', headers: {'content-type': 'application/json', authorization: `Bearer ${token}`},
-    body: JSON.stringify({template: 'studio-base', heightCm: 178, face: {jawWidth: 0.2}})
+    body: JSON.stringify({baseCharacterId: 'studio-base', heightCm: 178, face: {jawWidth: 0.2}})
   });
   assert.equal(accepted.status, 202);
   const receipt = await accepted.json();
