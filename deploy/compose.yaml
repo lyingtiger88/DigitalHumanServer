@@ -36,6 +36,10 @@ services:
     volumes:
       - dhs-data:/data
       - ../character/library:/characters:ro
+    # The shared image healthcheck probes the API HTTP endpoint.
+    # The worker has no HTTP listener, so disable that inherited check.
+    healthcheck:
+      disable: true
     depends_on:
       api:
         condition: service_healthy
