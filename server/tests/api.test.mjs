@@ -6,6 +6,7 @@ import {mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createDhcFixture} from './create-dhc-fixture.mjs';
 
 const entry = fileURLToPath(new URL('../src/index.mjs', import.meta.url));
 
@@ -20,10 +21,12 @@ async function freePort() {
 test('API enforces bearer auth and persists generation jobs without claiming generation', {timeout: 15000}, async t => {
   const port = await freePort();
   const dataDir = await mkdtemp(join(tmpdir(), 'dhs-api-'));
+  const charactersDir = await mkdtemp(join(tmpdir(), 'dhs-characters-'));
+  await createDhcFixture(charactersDir, 'studio-base');
   const token = 'test-token-with-enough-entropy';
   const child = spawn(process.execPath, [entry], {
     env: {...process.env, HOST: '127.0.0.1', PORT: String(port), DHS_DATA_DIR: dataDir,
-      DHS_API_TOKEN: token, NODE_ENV: 'production'},
+      DHS_API_TOKEN: token, DHS_CHARACTERS_DIR: charactersDir, NODE_ENV: 'production'},
     stdio: ['ignore', 'ignore', 'pipe']
   });
   let stderr = '';
@@ -33,6 +36,7 @@ test('API enforces bearer auth and persists generation jobs without claiming gen
     child.kill('SIGTERM');
     await Promise.race([new Promise(resolve => child.once('exit', resolve)), new Promise(resolve => setTimeout(resolve, 1000))]);
     await rm(dataDir, {recursive: true, force: true});
+    await rm(charactersDir, {recursive: true, force: true});
   });
 
   const base = `http://127.0.0.1:${port}`;
@@ -59,6 +63,12 @@ test('API enforces bearer auth and persists generation jobs without claiming gen
   });
   assert.equal(invalid.status, 422);
 
+  const missingBase = await fetch(base + '/api/v1/jobs', {
+    method: 'POST', headers: {'content-type': 'application/json', authorization: `Bearer ${token}`},
+    body: JSON.stringify({baseCharacterId: 'missing-base'})
+  });
+  assert.equal(missingBase.status, 404);
+
   const accepted = await fetch(base + '/api/v1/jobs', {
     method: 'POST', headers: {'content-type': 'application/json', authorization: `Bearer ${token}`},
     body: JSON.stringify({baseCharacterId: 'studio-base', heightCm: 178, face: {jawWidth: 0.2}})
@@ -73,4 +83,6 @@ test('API enforces bearer auth and persists generation jobs without claiming gen
   const job = await stored.json();
   assert.equal(job.status, 'queued');
   assert.equal(job.spec.heightCm, 178);
+  assert.equal(job.baseCharacter.id, 'studio-base');
+  assert.equal(job.baseCharacter.format, 'DHC');
 });
