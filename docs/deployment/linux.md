@@ -38,6 +38,15 @@ The response is a queued job, not a generated character. The worker is intention
 
 ## Humanoit engine gate
 
+After cloning the repository, verify the Linux Companion process without installing any character packs:
+
+```bash
+npm ci
+npm run probe-humanoit --prefix server
+```
+
+This checks the Companion status endpoint and MCP capability discovery on the current host. It does not prove browser pairing, character editing or generation.
+
 Do not expose Companion on a public interface. It is a local control bridge and must remain loopback-only. Before enabling generation, verify:
 - browser origin pairing and explicit control permissions;
 - Companion native capability detection;
