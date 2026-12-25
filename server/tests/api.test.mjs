@@ -55,7 +55,7 @@ test('API enforces bearer auth and persists generation jobs without claiming gen
 
   const invalid = await fetch(base + '/api/v1/jobs', {
     method: 'POST', headers: {'content-type': 'application/json', authorization: `Bearer ${token}`},
-    body: JSON.stringify({heightCm: 999})
+    body: JSON.stringify({baseCharacterId: 'studio-base', heightCm: 999})
   });
   assert.equal(invalid.status, 422);
 
