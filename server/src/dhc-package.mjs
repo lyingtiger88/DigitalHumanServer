@@ -3,7 +3,7 @@ import {lstat, readFile, readdir, realpath} from 'node:fs/promises';
 import {join, relative, resolve, sep} from 'node:path';
 
 const MAX_FILE_BYTES = 512 * 1024 * 1024;
-const MAX_PACKAGE_BYTES = 1024 * 1024 * 1024;
+const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
 const ID = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 
 function fail(message) { throw Object.assign(new Error(message), {code: 'DHC_INVALID_PACKAGE'}); }
@@ -45,8 +45,8 @@ export async function validateDhcPackage(directory) {
 
   const {vertexCount, indexCount} = manifest.mesh;
   const {jointCount} = manifest.skeleton;
-  if (!Number.isSafeInteger(vertexCount) || vertexCount < 3 || vertexCount > 20_000_000 ||
-      !Number.isSafeInteger(indexCount) || indexCount < 3 || indexCount % 3 || indexCount > 120_000_000 ||
+  if (!Number.isSafeInteger(vertexCount) || vertexCount < 3 || vertexCount > 2_000_000 ||
+      !Number.isSafeInteger(indexCount) || indexCount < 3 || indexCount % 3 || indexCount > 12_000_000 ||
       !Number.isSafeInteger(jointCount) || jointCount < 1 || jointCount > 4096) {
     fail('Invalid mesh or skeleton counts.');
   }
@@ -70,6 +70,7 @@ export async function validateDhcPackage(directory) {
       references.push(target.file);
     }
   } else fail('morphTargets must be an array.');
+  if (manifest.morphTargets.length > 256) fail('DHC package contains too many morph targets.');
 
   const records = Object.entries(manifest.files);
   if (!records.length || records.length > 10000) fail('Invalid DHC file manifest.');
