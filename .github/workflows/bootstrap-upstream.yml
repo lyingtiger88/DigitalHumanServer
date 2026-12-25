@@ -34,7 +34,7 @@ jobs:
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
 
-          git clone --depth=1 https://github.com/azakhary/humanoit.git "$work/humanoit"
+          git clone https://github.com/azakhary/humanoit.git "$work/humanoit"
           mkdir -p "$work/humanoit/docs/upstream"
           cp "$work/humanoit/README.md" "$work/humanoit/docs/upstream/README.md"
           if [ -f "$work/humanoit/.gitignore" ]; then
