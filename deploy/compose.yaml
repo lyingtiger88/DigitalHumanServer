@@ -20,5 +20,21 @@ services:
       timeout: 3s
       retries: 3
 
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    command: ["node", "src/worker.mjs"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DHS_DATA_DIR: /data
+      DHS_WORKER_INTERVAL_MS: 2000
+    volumes:
+      - dhs-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   dhs-data:
