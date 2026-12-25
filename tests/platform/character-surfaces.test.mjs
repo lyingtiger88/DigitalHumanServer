@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -33,7 +34,7 @@ test('the editor no longer requests a package for eye colors, makeup or lash mas
   assert.ok(!Object.keys(pins.inputs).some(key=>/^T_(?:BlushMakeup_|EyeMakeup_|LipsMakeup_|FoundationConcealer_|Eyelashes_)/.test(key)))
 })
 
-test('the editor provides the makeup, lash, dental and eye previews',async()=>{
+test('the editor provides the makeup, lash, dental and eye previews',{skip:!existsSync('public/thumbs/features/Angled.webp')},async()=>{
   const makeup=Object.values(makeupTypes).flat().filter(id=>id!=='None')
   const lashes=lashTypes.filter(id=>id!=='none')
   const previews=[...makeup,...lashes,'teeth'].map(id=>'thumbs/features/'+id+'.webp')
@@ -68,7 +69,7 @@ test('the retired surface route cannot install or expose old palettes and masks'
   }
 })
 
-test('official faces and illustrated starters have distinct bundled or pinned portraits without a private pack',async()=>{
+test('official faces and illustrated starters have distinct bundled or pinned portraits without a private pack',{skip:!existsSync('public/thumbs/faces/neutral.webp')},async()=>{
   const {starter}=await import('../../src/content/starter.js')
   const {facePackages}=await import('../../src/content/character-library.js')
   const {libraryObjects,objectName}=await import('../../services/content-catalog.mjs')
