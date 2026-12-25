@@ -12,16 +12,15 @@ It reports Node, browser, RAM, CPU, CUDA/Vulkan visibility, loopback ports and a
 
 ## API container
 
-Requirements: Docker Engine with the Compose plugin. From the repository root:
+Requirements: Docker Engine, Docker Compose plugin and OpenSSL. The installer does not install Docker or change firewall rules. From the repository root:
 
 ```bash
-cp .env.example .env
-openssl rand -hex 32
-# Put the generated value in .env as DHS_API_TOKEN.
-docker compose --env-file .env -f deploy/compose.yaml up -d --build
+bash deploy/install-linux.sh
 docker compose --env-file .env -f deploy/compose.yaml ps
 curl http://127.0.0.1:8787/health
 ```
+
+The installer creates a random token in `.env` if one is not already configured, restricts that file to the current user, builds the API image and starts the API and fail-closed worker.
 
 The API binds to loopback on the host. Put it behind an HTTPS reverse proxy before remote access. Do not expose port 8787 directly to the public internet.
 
