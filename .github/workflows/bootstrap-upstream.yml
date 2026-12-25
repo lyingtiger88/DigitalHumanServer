@@ -67,19 +67,19 @@ jobs:
           rm -rf "$work/repo/docs/images" "$work/repo/public/thumbs" "$work/repo/public/hair-bust"
           rm -f "$work/repo/public/humanoit-favicon.png" "$work/repo/public/humanoit.png"
           rm -f "$work/repo/public/studio/micro-normal.bin" "$work/repo/public/wizard/fitting-template.png"
-          cat > "$work/repo/docs/upstream/ASSET_EXCLUSIONS.md" <<'EOF'
-# Upstream asset exclusions
-
-The source mirror intentionally omits upstream artwork and character-adjacent media that the upstream LICENSES.md excludes from the MIT grant or that require separate rights review:
-- docs/images/
-- public/thumbs/
-- public/hair-bust/
-- public/humanoit.png and public/humanoit-favicon.png
-- public/studio/micro-normal.bin
-- public/wizard/fitting-template.png
-
-The separately licensed Apache-2.0 hair solver and its notices are retained. The original LICENSE, LICENSES.md and third-party notices are retained. This filtered mirror is a code integration base, not a complete redistributable Humanoit release. Verify runtime behavior after supplying project-owned character data and assets.
-EOF
+          printf '%s\\n' \
+            '# Upstream asset exclusions' \
+            '' \
+            'This source mirror omits upstream artwork and character-adjacent media excluded from the MIT grant or requiring separate rights review:' \
+            '- docs/images/' \
+            '- public/thumbs/' \
+            '- public/hair-bust/' \
+            '- public/humanoit.png and public/humanoit-favicon.png' \
+            '- public/studio/micro-normal.bin' \
+            '- public/wizard/fitting-template.png' \
+            '' \
+            'The separately licensed Apache-2.0 hair solver and its notices are retained. Original LICENSE, LICENSES.md and third-party notices are retained. This filtered mirror is a code integration base, not a complete redistributable Humanoit release. Verify runtime behavior after supplying project-owned character data and assets.' \
+            > "$work/repo/docs/upstream/ASSET_EXCLUSIONS.md"
 
           # Overlay project-owned files without touching workflow files.
           rsync -a --exclude='.git/' --exclude='.github/workflows/***' --exclude='.gitignore' "$GITHUB_WORKSPACE/" "$work/repo/"
