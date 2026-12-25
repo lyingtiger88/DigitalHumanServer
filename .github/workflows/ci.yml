@@ -1,0 +1,62 @@
+name: DigitalHumanServer CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'deploy/**'
+      - 'engine/**'
+      - 'character/**'
+      - 'src/**'
+      - 'services/**'
+      - 'companion/**'
+      - 'mcp/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dhs-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Test API
+        run: npm test --prefix server
+      - name: Build API image
+        run: docker build -f deploy/Dockerfile.api -t digitalhumanserver-api:ci .
+
+  upstream-editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Install upstream dependencies
+        run: npm ci
+      - name: Verify source licenses
+        run: npm run licenses:check
+      - name: Run public tests without character packages
+        run: npm run test:public
+      - name: Build web editor
+        run: npm run build:web
