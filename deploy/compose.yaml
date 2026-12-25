@@ -12,7 +12,7 @@ services:
       DHS_CHARACTERS_DIR: /characters
       DHS_API_TOKEN: ${DHS_API_TOKEN:?Set DHS_API_TOKEN in the environment}
     ports:
-      - "127.0.0.1:8787:8787"
+      - "127.0.0.1:8797:8787"
     volumes:
       - dhs-data:/data
       - ../character/library:/characters:ro
